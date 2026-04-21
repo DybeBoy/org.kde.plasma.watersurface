@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.kde.plasma.watersurface",
+        "Name": "Water Surface",
+        "Description": "Interactive water surface simulation over a configurable background image. Responds to mouse movement, clicks, and configurable random water droplets.",
+        "License": "LGPL-2.1-or-later",
+        "Authors": [
+            {
+                "Name": "Dybe",
+                "Email": ""
+            }
+        ],
+        "Version": "1.0",
+        "Website": ""
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

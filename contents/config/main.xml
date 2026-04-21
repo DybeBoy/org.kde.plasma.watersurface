@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+
+        <!-- Background image path. Empty string triggers the dark blue fallback. -->
+        <entry name="ImagePath" type="Path">
+            <label>Background Image</label>
+            <default></default>
+        </entry>
+
+        <!-- Wave propagation speed. Higher = faster ripples. -->
+        <entry name="WaveSpeed" type="Double">
+            <label>Wave Speed</label>
+            <default>0.5</default>
+            <min>0.1</min>
+            <max>1.0</max>
+        </entry>
+
+        <!-- Energy retention per frame. Values close to 1.0 let waves travel far. -->
+        <entry name="Damping" type="Double">
+            <label>Damping</label>
+            <default>0.999</default>
+            <min>0.95</min>
+            <max>0.999</max>
+        </entry>
+
+        <!-- How strongly the water height field distorts the background image UVs. -->
+        <entry name="DistortionStrength" type="Double">
+            <label>Distortion Strength</label>
+            <default>0.04</default>
+            <min>0.0</min>
+            <max>0.05</max>
+        </entry>
+
+        <!-- Phong specular highlight intensity on the water surface. -->
+        <entry name="SpecularIntensity" type="Double">
+            <label>Specular Intensity</label>
+            <default>0.6</default>
+            <min>0.0</min>
+            <max>1.0</max>
+        </entry>
+
+        <!-- Toggle random water droplets hitting the surface. -->
+        <entry name="DropletsEnabled" type="Bool">
+            <label>Enable Water Droplets</label>
+            <default>false</default>
+        </entry>
+
+        <!-- How many random droplets hit the surface per minute. -->
+        <entry name="DropletsRate" type="Int">
+            <label>Droplets per Minute</label>
+            <default>120</default>
+            <min>1</min>
+            <max>1920</max>
+        </entry>
+
+        <!-- Simulation FPS cap: 30, 60, or 120. -->
+        <entry name="SimulationFPS" type="Int">
+            <label>Simulation FPS</label>
+            <default>60</default>
+        </entry>
+
+        <!-- FPS used when the wallpaper has not been interacted with. -->
+        <entry name="StandbyFPS" type="Int">
+            <label>Standby FPS</label>
+            <default>10</default>
+        </entry>
+
+        <!-- Seconds of no interaction before dropping to standby FPS. -->
+        <entry name="StandbyDelay" type="Int">
+            <label>Standby Delay</label>
+            <default>5</default>
+            <min>1</min>
+            <max>60</max>
+        </entry>
+
+        <!-- Physics simulation grid resolution. 512 = fast, 1024 = sharper detail. -->
+        <entry name="SimulationResolution" type="Int">
+            <label>Simulation Resolution</label>
+            <default>512</default>
+        </entry>
+
+        <!-- Pause the simulation when a maximised or fullscreen window covers the desktop. -->
+        <entry name="SmartPause" type="Bool">
+            <label>Pause when windows cover the desktop</label>
+            <default>true</default>
+        </entry>
+
+        <!-- Comma-separated AppIds that are ignored by smart-pause (e.g. transparent terminals). -->
+        <entry name="PauseExcludeList" type="String">
+            <label>Smart-pause exclusion list</label>
+            <default></default>
+        </entry>
+
+    </group>
+</kcfg>
