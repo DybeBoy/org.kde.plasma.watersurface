@@ -108,14 +108,18 @@ void main() {
     float hC     = packed.r;   // current height
     float hP     = packed.g;   // previous height
 
-    // Sample orthogonal neighbours for the aspect-ratio-corrected Laplacian.
-    float hL  = texture(prevState, uv + vec2(-texelSize,  0.0      )).r;
-    float hR  = texture(prevState, uv + vec2( texelSize,  0.0      )).r;
-    float hU  = texture(prevState, uv + vec2( 0.0,       -texelSize)).r;
-    float hD  = texture(prevState, uv + vec2( 0.0,        texelSize)).r;
+    // Sample orthogonal neighbours for the isotropic Laplacian.
+    // The physics grid is aspect-ratio-matched (512×288 for 16:9) so each texel
+    // covers the same physical screen area in both axes.  The Y UV step is
+    // texelSize * aspectRatio = (1/simResX) * (W/H) = 1/simResY, which steps
+    // exactly one texel in the shorter (Y) dimension of the texture.
+    float hL  = texture(prevState, uv + vec2(-texelSize,                   0.0)).r;
+    float hR  = texture(prevState, uv + vec2( texelSize,                   0.0)).r;
+    float hU  = texture(prevState, uv + vec2( 0.0,       -texelSize * aspectRatio)).r;
+    float hD  = texture(prevState, uv + vec2( 0.0,        texelSize * aspectRatio)).r;
 
     // ------------------------------------------------------------------
-    // Discrete wave equation — aspect-ratio + timestep correction.
+    // Discrete wave equation — timestep correction.
     //
     // Each step covers dtScale reference frames (1/60 s each). Without
     // compensation the simulation runs faster at high cfgFPS and slower at
@@ -128,16 +132,18 @@ void main() {
     //
     // safeScale clamps s to the Von Neumann stability limit so the shader
     // never diverges even when dtScale is large.
+    // cMax = 1/sqrt(2): Von Neumann stability bound for isotropic 2-D leapfrog
+    // (equal stencil coefficients in X and Y — valid because the grid is
+    // aspect-ratio-matched so both axes have equal physical texel spacing).
     // stepDamp = damping^s keeps energy decay rate constant in real time.
     // ------------------------------------------------------------------
-    float ar2       = aspectRatio * aspectRatio;
-    float cMax      = 1.0 / sqrt(1.0 / ar2 + 1.0);
+    float cMax      = 1.0 / sqrt(2.0);
     float s         = (waveSpeed > 0.001) ? min(dtScale, cMax / waveSpeed) : dtScale;
     float effC      = waveSpeed * s;
     float stepDamp  = pow(damping, s);
     float lapX = hL + hR - 2.0 * hC;
     float lapY = hU + hD - 2.0 * hC;
-    float lap  = lapX / ar2 + lapY;
+    float lap  = lapX + lapY;
     float hNew = (2.0 * hC - hP + effC * effC * lap) * stepDamp;
 
     // ------------------------------------------------------------------

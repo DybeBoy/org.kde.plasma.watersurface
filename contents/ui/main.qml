@@ -8,6 +8,9 @@ WallpaperItem {
     // Configuration shortcuts
     // -------------------------------------------------------------------------
     readonly property int    simRes:              wallpaper.configuration.SimulationResolution
+    // Height of the physics grid: simRes wide, aspect-ratio-scaled tall so each
+    // texel covers the same physical area in both axes (isotropic simulation).
+    readonly property int    simHeight:           Math.max(1, Math.round(simRes / Math.max(1.0, root.width / root.height)))
     readonly property real   texelSz:             1.0 / simRes
     readonly property real   cfgWaveSpeed:        wallpaper.configuration.WaveSpeed
     readonly property real   cfgDamping:          wallpaper.configuration.Damping
@@ -33,11 +36,10 @@ WallpaperItem {
     // The wave shader clamps dtScale ≤ cMax/waveSpeed; if dtScale (= interval × 0.06)
     // exceeds that limit, the per-second propagation distance shrinks and waves
     // visually slow down.  Enforcing fps ≥ physicsMinFPS keeps dtScale ≤ CFL.
-    // cMax = 1/sqrt(1/ar² + 1)  (Von Neumann stability bound for 2-D leapfrog)
+    // cMax = 1/sqrt(2): Von Neumann stability bound for isotropic 2-D leapfrog
+    // (equal stencil coefficients; valid because the physics grid is aspect-ratio-matched)
     readonly property int physicsMinFPS: {
-        var ar  = (root.height > 0) ? root.width / root.height : 1.778
-        var ar2 = ar * ar
-        var cMax = 1.0 / Math.sqrt(1.0 / ar2 + 1.0)
+        var cMax = 1.0 / Math.sqrt(2.0)
         return Math.ceil(root.cfgWaveSpeed * 60.0 / cMax)
     }
 
@@ -102,7 +104,7 @@ WallpaperItem {
     ShaderEffect {
         id:       physicsShader
         width:    root.simRes
-        height:   root.simRes
+        height:   root.simHeight
         visible:  false
         blending: false          // raw data output — never alpha-blend
 
@@ -154,7 +156,7 @@ WallpaperItem {
         sourceItem:  physicsShader
         recursive:   true
         live:        false          // driven manually by simulationTimer below
-        textureSize: Qt.size(root.simRes, root.simRes)
+        textureSize: Qt.size(root.simRes, root.simHeight)
         hideSource:  true
     }
 
